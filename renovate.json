@@ -28,10 +28,11 @@
       "automergeType": "pr"
     },
     {
-      "description": "minimumReleaseAge は npm の lockfile 生成時に --before として渡されるため、lockfile を作り直す lockFileMaintenance では推移的依存が猶予期間前のバージョンへ巻き戻り、公開間もない脆弱性修正版を取り込めず npm audit と衝突する。解決を package manager に委ねる更新種別として猶予期間を無効化する。スコープには matchDatasources を使わないこと: lockFileMaintenance の config は datasource を持たないため matchDatasources を含むルールは決してマッチしない (公式 security:minimumReleaseAgeNpm preset も同じ理由で lockFileMaintenance には効かない)",
-      "matchManagers": ["npm"],
+      "description": "lock file maintenance は更新後の版の公開日時を持たず、Renovate は minimumReleaseAge を判定できない (設定したままだと renovate/stability-days が pending のまま止まり、自動マージされない)。猶予期間の判定を外し、7 日の猶予は lockfile を作り直す package manager に守らせる (.npmrc の min-release-age と mise.toml の minimum_release_age)。そのうえで CI green を条件に自動マージする。スコープには matchDatasources を使わないこと: lockFileMaintenance の config は datasource を持たないため matchDatasources を含むルールは決してマッチしない",
       "matchUpdateTypes": ["lockFileMaintenance"],
-      "minimumReleaseAge": null
+      "minimumReleaseAge": null,
+      "automerge": true,
+      "automergeType": "pr"
     },
     {
       "description": "@astrojs/markdown-satteri と satteri は astro が exact pin する版に揃える必要がある (別々に上がると Markdown processor が二重コピーになる) ため、major を含む場合も astro と同じ PR にまとめる。major を含む PR は automerge の対象外なので人手レビューは維持される",
