@@ -60,7 +60,7 @@ export async function getStaticPaths() {
   </Fragment>
 
   <div class="mx-auto max-w-6xl">
-    <div class="fade-in" style="animation-delay: 300ms">
+    <div class="fade-in" style="animation-delay: 300ms;">
       <a
         href="/blog/"
         class="inline-block mb-8 text-pink-400 transition-colors hover:text-pink-300"
@@ -73,7 +73,7 @@ export async function getStaticPaths() {
       <TableOfContents headings={headings} />
 
       <article class="min-w-0 flex-1" data-pagefind-body>
-        <header class="fade-in mb-12" style="animation-delay: 500ms">
+        <header class="fade-in mb-12" style="animation-delay: 500ms;">
           <h1 class="text-gradient mb-6 text-4xl font-extrabold md:text-5xl">
             {title}
           </h1>
@@ -94,11 +94,11 @@ export async function getStaticPaths() {
           </div>
         </header>
 
-        <div class="post-body fade-in" style="animation-delay: 700ms">
+        <div class="post-body fade-in" style="animation-delay: 700ms;">
           <Content />
         </div>
 
-        <footer class="fade-in mt-16 border-t border-gray-800 pt-8" style="animation-delay: 900ms">
+        <footer class="fade-in mt-16 border-t border-gray-800 pt-8" style="animation-delay: 900ms;">
           <ShareButtons title={title} url={postUrl} />
           <a href="/blog/" class="inline-block text-pink-400 transition-colors hover:text-pink-300">
             ← ブログ一覧に戻る
