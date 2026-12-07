@@ -66,7 +66,7 @@ install script が必要な依存を新たに追加して install が `ESTRICTAL
 npm approve-scripts <pkg> --no-allow-scripts-pin
 ```
 
-エントリはバージョン pin なし (name-only) で登録する。pin 付きにすると Renovate がエントリを追従できず、依存更新のたびに install が壊れるためである。バージョンの固定と更新猶予は lockfile と Renovate の `minimumReleaseAge` (7 日) が担う。
+エントリはバージョン pin なし (name-only) で登録する。pin 付きにすると Renovate がエントリを追従できず、依存更新のたびに install が壊れるためである。バージョンの固定と更新猶予は lockfile と、Renovate の `minimumReleaseAge` と `.npmrc` の `min-release-age` (どちらも 7 日) が担う。
 
 ## タスク
 
@@ -137,7 +137,7 @@ description: "記事の説明"
   - `gitleaks.yaml`: コミット履歴全体を対象に [gitleaks](https://github.com/gitleaks/gitleaks) でシークレットスキャンを行う (毎週の schedule でも main を再スキャンする)。
 - `.github/workflows/pr-title.yaml`: PR の題を commitlint で検査する (複数の commit がある PR を squash merge するときの件名になるため)。
 
-依存関係の更新は [Renovate](https://docs.renovatebot.com/) (`renovate.json`) が担う。`mise.toml` の tool バージョン (prek / actionlint / shellcheck / dprint / typos / zizmor / gitleaks / wrangler) も Renovate の mise manager が bump し、同じ PR で `mise.lock` も更新する。`.node-version` (メジャーのみ) に対応する node のパッチ版は、週次の lock file maintenance が `mise.lock` 上で最新にする。
+依存関係の更新は [Renovate](https://docs.renovatebot.com/) (`renovate.json`) が担う。`mise.toml` の tool バージョン (prek / actionlint / shellcheck / dprint / typos / zizmor / gitleaks / wrangler) も Renovate の mise manager が bump し、同じ PR で `mise.lock` も更新する。`.node-version` (メジャーのみ) に対応する node のパッチ版は、週次の lock file maintenance が `mise.lock` 上で最新にする。patch / minor の更新と lock file maintenance は、公開から 7 日経った版だけを使い、CI が通れば Renovate が自動マージする。lock file maintenance では Renovate が版の公開日時を判定できないので、7 日の猶予は lockfile を作り直す npm (`.npmrc` の `min-release-age`) と mise (`mise.toml` の `minimum_release_age`) が守る。
 
 ## デプロイ
 

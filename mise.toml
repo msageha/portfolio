@@ -80,3 +80,6 @@ postinstall = "prek install"
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
 lockfile = true
+# lock file maintenance が mise lock --bump で .node-version (メジャーのみ) の node を上げるとき、公開から 7 日未満の版を選ばない。
+# Renovate は lock file maintenance の猶予期間を判定できないので、mise に守らせる (exact 指定の tool の版には効かない)
+minimum_release_age = "7d"
