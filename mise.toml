@@ -3,16 +3,16 @@
 # ツールのバージョンは Renovate (mise manager) が bump する。latest 指定にしない。
 # mise.lock も Renovate が更新する (node のパッチ追従は lockFileMaintenance)。
 [tools]
-prek = "0.5.12"
+prek = "0.6.0"
 actionlint = "1.7.12"
 # actionlint は run: のスクリプト検査に PATH 上の shellcheck を使うため、ここで pin して
 # CI (runner 同梱版) とローカル (未設定の mise shim を拾うと actionlint ごと失敗する) を同じ版に揃える
-shellcheck = "0.11.0"
-dprint = "0.65.0"
-typos = "1.52.2"
+shellcheck = "0.12.0"
+dprint = "0.66.1"
+typos = "1.53.0"
 zizmor = "1.33.1"
 gitleaks = "8.30.1"
-wrangler = "4.169.1"
+wrangler = "4.171.0"
 
 [tasks.install]
 description = "Install npm dependencies"
