@@ -26,6 +26,10 @@
 !/astro.config.mjs
 !/biome.jsonc
 !/mise.lock
+# mise.lock が digest で固定する npm の tool の依存の lock file
+!/.mise/
+!/.mise/locks/
+!/.mise/locks/**
 !/fnox.toml
 !/mise.toml
 !/package-lock.json
