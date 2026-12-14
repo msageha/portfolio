@@ -136,7 +136,7 @@ description: "記事の説明"
 
 ## CI
 
-`.github/workflows/ci.yaml` と `pr-title.yaml` は pull request 時に次の job を並列に実行する。`gitleaks / gitleaks` と `pr-title / pr-title` は [dope-corp/.github](https://github.com/dope-corp/.github) の reusable workflow を呼ぶ。
+`.github/workflows/ci.yaml` と `pr-title.yaml` は pull request 時に次の job を並列に実行する。`gitleaks / gitleaks` と `pr-title / pr-title` は [msageha/.github](https://github.com/msageha/.github) の reusable workflow を呼ぶ。
 
 - `prek`: `mise run pre-commit` で `.pre-commit-config.yaml` の hook を全ファイルに実行し、zizmor と jactionlint を online の検査込みで実行する。
 - `verify`: `.node-version` と `mise.toml` の Node.js の一致を確かめ、`npm ci` → `npm audit --audit-level=high` → `npm run build` を実行する。
@@ -145,7 +145,7 @@ description: "記事の説明"
 
 `claude.yaml` (`@claude` のメンションへの応答) と `claude-sweep.yaml` (週次の差分レビュー) は、リポジトリの secret `CLAUDE_CODE_OAUTH_TOKEN` を使う。
 
-依存関係の更新は [Renovate](https://docs.renovatebot.com/) が [dope-corp/.github の preset](https://github.com/dope-corp/.github/blob/main/renovate-preset.json) (`.github/renovate.json`) で担う。`mise.toml` のツールと Node.js (`.node-version` を含む) も同じ PR で `mise.lock` ごと更新する。patch / minor の更新は公開から 7 日経った版だけを使い、CI が通れば Renovate が自動 merge する。脆弱性の alert による更新は 7 日を待たずに PR になり、人手で merge する。`package-lock.json` の作り直し (lock file maintenance) は、npm が `.npmrc` の `min-release-age` で 7 日の猶予を守ることを Renovate が確かめたうえで行い、CI が通れば自動 merge する。
+依存関係の更新は [Renovate](https://docs.renovatebot.com/) が [msageha/.github の preset](https://github.com/msageha/.github/blob/main/renovate-preset.json) (`.github/renovate.json`) で担う。`mise.toml` のツールと Node.js (`.node-version` を含む) も同じ PR で `mise.lock` ごと更新する。patch / minor の更新は公開から 7 日経った版だけを使い、CI が通れば Renovate が自動 merge する。脆弱性の alert による更新は 7 日を待たずに PR になり、人手で merge する。`package-lock.json` の作り直し (lock file maintenance) は、npm が `.npmrc` の `min-release-age` で 7 日の猶予を守ることを Renovate が確かめたうえで行い、CI が通れば自動 merge する。
 
 ## デプロイ
 
