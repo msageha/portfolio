@@ -1,7 +1,8 @@
 # mise.lock の形式 (lockfile_version = 5) を読めるのは 2026.11.15 から
 min_version = "2026.11.15"
 
-# exact version で pin し、latest にしない (Renovate が mise.lock と合わせて更新する)。
+# exact version で pin し、latest にしない (Renovate が mise.lock と合わせて更新する)。npm の tool (wrangler) は、依存の lock を
+# 版ごとのディレクトリ (.mise/locks/<tool>/<版>~<hash>/) に置き、mise lock が古いディレクトリを消すので、Renovate の PR はその追加と削除も含む。
 # node は Cloudflare のビルドが読む .node-version にも同じ版を書く (Renovate が同じ PR で両方を更新する)。
 [tools]
 prek = "0.6.0"
