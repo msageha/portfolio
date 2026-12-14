@@ -1,15 +1,15 @@
 {
   "includes": [
-    "**/*.{md,json,jsonc,webmanifest,yaml,yml,toml}"
+    "../**/*.{md,json,jsonc,webmanifest,yaml,yml,toml}"
   ],
   "excludes": [
-    "**/node_modules",
-    "**/*-lock.json",
-    "dist",
-    ".astro",
-    ".claude",
-    ".playwright-mcp",
-    "mise.lock"
+    "../**/node_modules",
+    "../**/*-lock.json",
+    "../dist",
+    "../.astro",
+    "../.claude",
+    "../.playwright-mcp",
+    "../mise.lock"
   ],
   "json": {
     "associations": [

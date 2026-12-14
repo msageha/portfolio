@@ -1,7 +1,6 @@
 # Portfolio
 
 [![CI](https://github.com/msageha/portfolio/actions/workflows/ci.yaml/badge.svg?event=pull_request)](https://github.com/msageha/portfolio/actions/workflows/ci.yaml)
-[![gitleaks](https://github.com/msageha/portfolio/actions/workflows/gitleaks.yaml/badge.svg)](https://github.com/msageha/portfolio/actions/workflows/gitleaks.yaml)
 
 [https://msageha.net](https://msageha.net) のソースコード。
 [Astro](https://astro.build/) 製のポートフォリオ + ブログサイト。
@@ -20,13 +19,13 @@
 ## 開発
 
 このリポジトリは [mise](https://mise.jdx.dev/) の利用を前提としている。
-Node.js 26 が必要で、バージョンは `.node-version` (メジャーのみ指定) を単一の情報源としており
-(`mise.toml` の設定経由で `.node-version` が読まれる、Cloudflare Build も同様)、
-`prek` (pre-commit hook 管理)・`actionlint`・`shellcheck` (actionlint が workflow の `run:` 検査に使う)・`dprint` (md/json/yaml/toml フォーマッタ)・`typos`・`zizmor`・`gitleaks`・`wrangler` (Cloudflare CLI) は mise 管理のツールとしてインストールされる。
+Node.js の版は `mise.toml` に exact version で書き、Cloudflare のビルドが読む `.node-version` にも同じ版を書く (CI の verify job が一致を確かめ、Renovate が両方を同じ PR で更新する)。
+`prek` (pre-commit hook 管理)・`jactionlint`・`shellcheck` (jactionlint が workflow の `run:` 検査に使う)・`dprint` (md/json/yaml/toml フォーマッタ)・`typos`・`zizmor`・`gitleaks`・`fnox`・`gh`・`wrangler` (Cloudflare CLI) は mise 管理のツールとしてインストールされる。
+共通の構成は [dope-corp/template](https://github.com/dope-corp/template) に揃えている。
 
 ```shell
 mise trust    # 初回のみ: このディレクトリの mise.toml を信頼する
-mise install  # tools (node, prek, actionlint, shellcheck, dprint, typos, zizmor, gitleaks, wrangler) をインストールし、Git hook をセットアップする
+mise install  # mise.toml のツールをインストールし、Git hook をセットアップする
 npm ci
 ```
 
@@ -50,11 +49,11 @@ TypeScript・JavaScript・Astro・CSS は [Biome](https://biomejs.dev/) が lint
 Git hook は [prek](https://github.com/j178/prek) (`.pre-commit-config.yaml`) で一元管理する。
 `mise install` 実行時に自動で `prek install` が走り、`pre-commit` / `commit-msg` / `pre-push` の hook が有効になる。
 
-- pre-commit: 汎用チェック (trailing-whitespace 等・`main` への直接の commit の拒否)、typos (つづり)、actionlint と zizmor (GitHub Actions の workflow)、[dprint](https://dprint.dev/) (`.md` / `.json` / `.yaml` / `.toml`)、`mise run format` と `mise run check`、gitleaks (シークレット)、`mise.toml` 変更時の README タスク一覧の同期
-- pre-push: rebase などで pre-commit を経ない commit も検査できるよう、ファイルを書き換えない pre-commit の hook (typos・actionlint・zizmor・`mise run check` など) をもう一度実行する。加えて `npm run build` を実行し、Markdown 変換・OG 画像・Pagefind を含むビルドが通ることを確かめる
-- commit-msg: [commitlint](https://commitlint.js.org/) ([Conventional Commits](https://www.conventionalcommits.org/) 準拠チェック)
+- pre-commit: 汎用チェック (trailing-whitespace 等・`main` への直接の commit の拒否)、typos (つづり)、jactionlint と zizmor (GitHub Actions の workflow)、[dprint](https://dprint.dev/) (`.md` / `.json` / `.yaml` / `.toml`)、`mise run format` と `mise run check`、gitleaks (シークレット)、`mise.toml` 変更時の README タスク一覧の同期
+- pre-push: `npm run build` を実行し、Markdown 変換・OG 画像・Pagefind を含むビルドが通ることを確かめる
+- commit-msg: [commitlint](https://commitlint.js.org/) ([Conventional Commits](https://www.conventionalcommits.org/) 準拠チェック。規則は `.config/commitlint.config.mjs`)
 
-CI (`.github/workflows/prek.yaml`) でも pull request 時に `prek run --all-files` を実行し、pre-commit の hook を全ファイルに対して実行する。gitleaks の hook は staged の変更だけを見るので CI では skip し、履歴は `gitleaks.yaml` が走査する。build は `verify.yaml`、PR の題は `.github/workflows/pr-title.yaml` が commitlint で検査する。
+CI でも pull request 時に、pre-commit の hook を全ファイルに対して実行する ([CI](#ci))。
 
 ## 依存パッケージの install script ポリシー
 
@@ -109,6 +108,12 @@ Format sources and sort imports and CSS properties with biome
 - **Usage:** `install`
 
 Install npm dependencies
+
+## `pre-commit`
+
+- **Usage:** `pre-commit`
+
+全ファイルに pre-commit の hook を実行する (CI の prek job のうち online の検査を除く部分)
 <!-- /mise-tasks -->
 <!-- dprint-ignore-end -->
 
@@ -131,13 +136,16 @@ description: "記事の説明"
 
 ## CI
 
-- `.github/workflows/ci.yaml`: pull request 時に以下の reusable workflow を並列実行し、1 つでも失敗したら run 全体をキャンセルする。
-  - `verify.yaml`: `npm ci` → `npm audit --audit-level=high` → `npm run build`。
-  - `prek.yaml`: `mise.toml` 通りのツールで `.pre-commit-config.yaml` の全フックを `prek run --all-files` で実行する。
-  - `gitleaks.yaml`: コミット履歴全体を対象に [gitleaks](https://github.com/gitleaks/gitleaks) でシークレットスキャンを行う (毎週の schedule でも main を再スキャンする)。
-- `.github/workflows/pr-title.yaml`: PR の題を commitlint で検査する (複数の commit がある PR を squash merge するときの件名になるため)。
+`.github/workflows/ci.yaml` と `pr-title.yaml` は pull request 時に次の job を並列に実行する。`gitleaks / gitleaks` と `pr-title / pr-title` は [msageha/.github](https://github.com/msageha/.github) の reusable workflow を呼ぶ。
 
-依存関係の更新は [Renovate](https://docs.renovatebot.com/) (`renovate.json`) が担う。`mise.toml` の tool バージョン (prek / actionlint / shellcheck / dprint / typos / zizmor / gitleaks / wrangler) も Renovate の mise manager が bump し、同じ PR で `mise.lock` も更新する。`.node-version` (メジャーのみ) に対応する node のパッチ版は、週次の lock file maintenance が `mise.lock` 上で最新にする。patch / minor の更新と lock file maintenance は、公開から 7 日経った版だけを使い、CI が通れば Renovate が自動マージする。lock file maintenance では Renovate が版の公開日時を判定できないので、7 日の猶予は lockfile を作り直す npm (`.npmrc` の `min-release-age`) と mise (`mise.toml` の `minimum_release_age`) が守る。
+- `prek`: `mise run pre-commit` で `.pre-commit-config.yaml` の hook を全ファイルに実行し、zizmor と jactionlint を online の検査込みで実行する。
+- `verify`: `.node-version` と `mise.toml` の Node.js の一致を確かめ、`npm ci` → `npm audit --audit-level=high` → `npm run build` を実行する。
+- `gitleaks / gitleaks`: コミット履歴全体を対象に [gitleaks](https://github.com/gitleaks/gitleaks) でシークレットスキャンを行う。
+- `pr-title / pr-title`: PR の題を commitlint で検査する (squash merge の commit の件名になるため)。
+
+`claude.yaml` (`@claude` のメンションへの応答) と `claude-sweep.yaml` (週次の差分レビュー) は、リポジトリの secret `CLAUDE_CODE_OAUTH_TOKEN` を使う。
+
+依存関係の更新は [Renovate](https://docs.renovatebot.com/) が [msageha/.github の preset](https://github.com/msageha/.github/blob/main/renovate-preset.json) (`.github/renovate.json`) で担う。`mise.toml` のツールと Node.js (`.node-version` を含む) も同じ PR で `mise.lock` ごと更新する。patch / minor の更新は公開から 7 日経った版だけを使い、CI が通れば Renovate が自動 merge する。脆弱性の alert による更新は 7 日を待たずに PR になり、人手で merge する。`package-lock.json` の作り直し (lock file maintenance) は、npm が `.npmrc` の `min-release-age` で 7 日の猶予を守ることを Renovate が確かめたうえで行い、CI が通れば自動 merge する。
 
 ## デプロイ
 
@@ -146,4 +154,4 @@ Cloudflare 側のビルド設定:
 
 - Build command: `npm run build`
 - Build output directory: `dist`
-- Node バージョン: `.node-version` (メジャーのみ指定、現在 26) を自動検出
+- Node バージョン: `.node-version` (`mise.toml` と同じ exact version) を自動検出

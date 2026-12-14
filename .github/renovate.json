@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>msageha/.github:renovate-preset#v1.0.0"
+  ],
+  "constraints": {
+    "npm": ">=11.10.0"
+  },
+  "npm": {
+    "lockFileMaintenance": {
+      "enabled": true
+    },
+    "minimumReleaseAgePackageManagerSync": true
+  },
+  "packageRules": [
+    {
+      "description": "@astrojs/markdown-satteri と satteri は astro が exact pin する版に揃える必要がある (別々に上がると Markdown processor が二重コピーになる) ため、major を含む場合も astro と同じ PR にまとめる。major を含む PR は automerge の対象外なので人手レビューは維持される",
+      "matchPackageNames": [
+        "astro",
+        "@astrojs/markdown-satteri",
+        "satteri"
+      ],
+      "groupName": "astro",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "npm の lock file maintenance には版の公開日が無い。minimumReleaseAgePackageManagerSync により、npm 自身が .npmrc の min-release-age で 7 日の猶予を守ると Renovate が確かめたときだけ待たずに進み、確かめられなければ pending のまま自動 merge しない。CI が green なら自動 merge する",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "automerge": true,
+      "automergeType": "pr"
+    }
+  ]
+}

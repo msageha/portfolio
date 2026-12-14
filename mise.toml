@@ -1,18 +1,23 @@
-# Node のバージョンは .node-version (メジャーのみ指定) が単一ソース (Cloudflare のビルドも参照する)。
-# mise には settings.idiomatic_version_file_enable_tools 経由で読み込ませる。
-# ツールのバージョンは Renovate (mise manager) が bump する。latest 指定にしない。
-# mise.lock も Renovate が更新する (node のパッチ追従は lockFileMaintenance)。
+# exact version で pin し、latest にしない (Renovate が mise.lock と合わせて更新する)。
+# node は Cloudflare のビルドが読む .node-version にも同じ版を書く (Renovate が同じ PR で両方を更新する)。
 [tools]
 prek = "0.6.0"
-actionlint = "1.7.12"
-# actionlint は run: のスクリプト検査に PATH 上の shellcheck を使うため、ここで pin して
-# CI (runner 同梱版) とローカル (未設定の mise shim を拾うと actionlint ごと失敗する) を同じ版に揃える
-shellcheck = "0.12.0"
+jactionlint = "v2.7.1"
 dprint = "0.66.1"
+fnox = "v1.51.0"
+gitleaks = "8.30.1"
 typos = "1.53.0"
 zizmor = "1.33.1"
-gitleaks = "8.30.1"
+# jactionlint は PATH の shellcheck で run: を検査するため、ローカルと CI で揃えて pin する
+shellcheck = "0.12.0"
+# claude-sweep の reusable workflow が使う
+gh = "2.106.1"
+# Node.js の公開日は日付だけ (UTC の 0 時) で、手元で版を選ぶときの 7 日の判定が最大 1 日短くなるので、1 日長くする
+node = { version = "26.14.0", minimum_release_age = "8d" }
 wrangler = "4.171.0"
+
+[env]
+# ローカルだけの値は mise.local.toml で上書きする (.gitignore により追跡されない)。
 
 [tasks.install]
 description = "Install npm dependencies"
@@ -70,16 +75,28 @@ done
 echo "done: deleted=${deleted}"
 '''
 
+[tasks.pre-commit]
+description = "全ファイルに pre-commit の hook を実行する (CI の prek job のうち online の検査を除く部分)"
+# no-commit-to-branch は検証ではないので、main を checkout したままでも検証できるよう外す。
+# SKIP= の環境変数ではなく option で外すのは、Windows の cmd で動かないため
+run = "prek run --all-files --skip no-commit-to-branch"
+
 [tasks.docs]
 description = "Sync the task list embedded in README.md with mise.toml"
 run = "mise generate task-docs --inject --output README.md"
 
 [hooks]
-postinstall = "prek install"
+# CI では git hook を入れない。CI は prek を直接実行し、prek を入れない job では prek install が失敗して警告になる。
+# Windows では hook を cmd で実行するので、同じ条件を cmd の書き方で書く
+postinstall = { run = '[ -n "${CI:-}" ] || prek install', run_windows = "if not defined CI prek install" }
 
 [settings]
-idiomatic_version_file_enable_tools = ["node"]
 lockfile = true
-# lock file maintenance が mise lock --bump で .node-version (メジャーのみ) の node を上げるとき、公開から 7 日未満の版を選ばない。
-# Renovate は lock file maintenance の猶予期間を判定できないので、mise に守らせる (exact 指定の tool の版には効かない)
+# 手元の mise use / mise upgrade 等がリモートの候補から版を選ぶとき、公開日を取得できる版のうち公開から 7 日未満のものを選ばない。
+# Renovate の更新の猶予は preset の minimumReleaseAge が担う
 minimum_release_age = "7d"
+
+# 手元でも CI の --locked と同じく mise.lock に無い版を拒否する。[settings] の locked はユーザーのグローバルな
+# tool にも効くので、このリポジトリの tool だけに効く tool_config に置く
+[tool_config]
+locked = true

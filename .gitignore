@@ -4,6 +4,9 @@
 !/.github/
 !/.github/**
 
+!/.config/
+!/.config/**
+
 !/content/
 !/content/**
 
@@ -19,17 +22,15 @@
 !/.node-version
 !/.npmrc
 !/README.md
-!/_typos.toml
+!/typos.toml
 !/astro.config.mjs
 !/biome.jsonc
-!/commitlint.config.js
-!/dprint.json
 !/mise.lock
+!/fnox.toml
 !/mise.toml
 !/package-lock.json
 !/package.json
 !/.pre-commit-config.yaml
-!/renovate.json
 !/tsconfig.json
 
 # Security / OS junk - ホワイトリストに誤って含めても追跡しない
