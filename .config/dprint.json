@@ -9,7 +9,8 @@
     "../.astro",
     "../.claude",
     "../.playwright-mcp",
-    "../mise.lock"
+    "../mise.lock",
+    "../.mise/locks"
   ],
   "json": {
     "associations": [
