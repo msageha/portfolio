@@ -41,7 +41,7 @@ LLM Agent が生成したコードの責任は、生成させた人が持つ。�
 
 信頼はしたい。でも、丸投げはしたくない。
 
-この 2 つを両立させるには、**機械が確かめる部分**と**人間が持つ部分**を分けるしかありません。Lean は、その境界がいちばんくっきり見える道具です。
+この 2 つを両立させるには、**機械が確かめる部分**と**人間が持つ部分**を分けるしかありません。Lean は、その境界が見える道具ではないかと考えています。
 
 ---
 
@@ -55,7 +55,7 @@ Lean には小さなカーネルがあり、証明が定理の主張（statement
 
 これが LLM と相性抜群なんです。LLM は、もっともらしい誤りを平気で混ぜてきます。でも、誤った証明はカーネルが落とします。証明する主張と、使っていい公理さえ固定しておけば（固定の仕方は後で書きます）、人間が読まなくても、間違いは通らない。
 
-実例もあります。検証済み C コンパイラ CompCert の中核を Rocq から Lean へ移した [CompCert4Lean](https://arxiv.org/abs/2611.21084)[^preprint] では、1 人の専門家が LLM Agentを指揮して、約 6 週間で 4,908 件の証明義務をすべて証明しました。専門家が出した技術的な指示は、たったの 3 回です。
+実例もあります。検証済み C コンパイラ CompCert の中核を Rocq から Lean へ移した [CompCert4Lean](https://arxiv.org/abs/2611.21084)[^preprint] では、1 人の専門家が LLM Agent を指揮して、約 6 週間で 4,908 件の証明義務をすべて証明しました。専門家が出した技術的な指示は、たったの 3 回です。
 
 細部まで見ていたらキリがない。なら、細部は機械に見せればいい。
 
@@ -75,7 +75,7 @@ Lean には小さなカーネルがあり、証明が定理の主張（statement
 
 ### 全部消しても「可逆」になる圧縮
 
-grandchildrice 氏の記事にある例を、Lean 4 で書き直してみます。
+grandchildrice 氏の記事にある例を借ります。`erase` と 2 つの定義は記事のものをそのまま使い、コメントと証明は私が付けました。
 
 入力を必ず `false` にしてしまう関数 `erase` を「圧縮」とみなして、これが可逆かどうかを 2 通りの定義で問います。
 
@@ -84,20 +84,20 @@ grandchildrice 氏の記事にある例を、Lean 4 で書き直してみます�
 def erase (_ : Bool) : Bool := false
 
 -- 入力ごとに、それを復元する関数が存在する
-def ReversibleA (encode : Bool → Bool) : Prop :=
+def WeakLossless (encode : Bool → Bool) : Prop :=
   ∀ x, ∃ decode : Bool → Bool, decode (encode x) = x
 
 -- 一つの復元関数で、すべての入力を復元できる
-def ReversibleB (encode : Bool → Bool) : Prop :=
+def Lossless (encode : Bool → Bool) : Prop :=
   ∃ decode : Bool → Bool, ∀ x, decode (encode x) = x
 
-theorem erase_reversibleA : ReversibleA erase := by
-  unfold ReversibleA
+theorem erase_weakLossless : WeakLossless erase := by
+  unfold WeakLossless
   intro x
   exact ⟨fun _ => x, rfl⟩
 
-theorem erase_not_reversibleB : ¬ ReversibleB erase := by
-  unfold ReversibleB
+theorem erase_not_lossless : ¬ Lossless erase := by
+  unfold Lossless
   intro ⟨decode, h⟩
   have h1 : decode false = true := h true
   have h2 : decode false = false := h false
@@ -107,12 +107,12 @@ theorem erase_not_reversibleB : ¬ ReversibleB erase := by
 
 違いは `∀ x` と `∃ decode` の順番だけです。
 
-- `ReversibleA`：入力を見てから、復元関数を選んでいい。「どんな入力にも `x` を返す関数」を選べば、全部捨てる `erase` でも可逆だと証明できてしまいます。
-- `ReversibleB`：復元関数を決めてから、全部の入力を戻す。こちらなら、`erase` は可逆でないと証明できます。
+- `WeakLossless`：入力を見てから、復元関数を選んでいい。「どんな入力にも `x` を返す関数」を選べば、全部捨てる `erase` でも可逆だと証明できてしまいます。
+- `Lossless`：復元関数を決めてから、全部の入力を戻す。こちらなら、`erase` は可逆でないと証明できます。
 
 順番が 1 つ違うだけで、意味はまるで違う。それでも Lean は、どちらも受理します。
 
-LLM に「この圧縮が可逆なことを証明して」と頼んで、`ReversibleA` の形で返ってきても、Lean は黙って通します。カーネルにとっては、正しい証明だからです。
+LLM に「この圧縮が可逆なことを証明して」と頼んで、`WeakLossless` の形で返ってきても、Lean は黙って通します。カーネルにとっては、正しい証明だからです。
 
 全部消す関数でも通ってしまうこと。それを確かめる作業自体は、機械にもできます。でも、それを「主張がおかしい」と言えるのは、何を主張したかったかを知っている人だけです。
 
@@ -130,7 +130,7 @@ cannorin 氏は、量化子の順番を読む力を求めています。grandchi
 | `native_decide`                  | カーネルの外の計算結果を信頼するので、[信頼する範囲（trusted base）が広がる](https://arxiv.org/abs/2606.29493)                                                        |
 | `local notation` / `local infix` | `∧` や `↔` を `True` に再定義して、見た目はそのままに定理を中身のないものにする                                                                                       |
 
-3 つ目は、100 体の LLM Agentに証明を競わせた[実験](https://arxiv.org/abs/2609.04170)[^preprint]で、エージェントが自分たちで編み出し、仲間に広めた手口です。`sorry` や `axiom` をキーワードで禁止するだけの検査では、止められませんでした。
+3 つ目は、100 体の LLM Agent に証明を競わせた[実験](https://arxiv.org/abs/2609.04170)[^preprint]で、エージェントが自分たちで編み出し、仲間に広めた手口です。`sorry` や `axiom` をキーワードで禁止するだけの検査では、止められませんでした。
 
 こういうずるは、「しないで」と頼んでも防げません。頼んで守るかどうか、それ自体が非決定的だからです。
 
@@ -142,6 +142,8 @@ cannorin 氏は、量化子の順番を読む力を求めています。grandchi
 承認した主張を固定する。想定外の公理は CI で落とす。ここまでは機械の仕事です。
 
 残るのは、その主張が意図どおりかという承認だけ。下書きは LLM に任せていい。承認は人間がする。
+
+この分担を、実際の開発に組み込んだ例もあります。Google Cloud の佐藤一憲氏の「[Antigravityのスウォーム開発環境にLeanの形式検証を導入する](https://zenn.dev/google_cloud_jp/articles/antigravity-lean-spec-check)」です。仕様書を Lean に訳して証明を試みるのは LLM Agent。合否を決めるのは、採点スクリプトとカーネル。定理の文面が仕様書の意図に合っているかを確かめるのは、人間。この仕組みで、仕様の抜け穴を 13 件見つけています。
 
 ---
 
@@ -162,6 +164,8 @@ Lean で検証するときは、多くの場合、対象を Lean のモデルと
 Cedar のルールは明快です。「[モデル、証明、差分テストがすべて最新でない限りリリースしない](https://lean-lang.org/use-cases/cedar/)」。
 
 証明は、モデルが性質を満たすことを、すべての入力について示す。テストは、実装がモデルと一致することを、たくさんの入力で確かめる。モデルを別に書くなら、Lean はテストを置き換えません。テストと組んで、はじめて本番のコードに届きます。
+
+日本語の実例もあります。takurot 氏の「[AIが書いたRustを、Lean 4で証明した参照モデルと突き合わせる「Lean-Rust-Bridge」](https://qiita.com/takurot/items/c4d93e0af77ab3668f5b)」は、Cedar と同じ形を LLM Agent 向けに組んだものです。仕様は人が Lean の参照モデルとして書き、エージェントには Rust の実装だけを触らせる。実装と参照モデルの結果を突き合わせる。`sorry` や独自の公理は監査で落とし、承認していない仕様の変更は CI で止める。そのうえで、Rust の実装そのものは形式証明していないことまで、保証の範囲として書いています。
 
 COBOL の移植も面白い事例です。証明のおかげで、LLM が書いた翻訳を 1 行ずつ読む必要はなくなりました。
 
@@ -189,7 +193,7 @@ tactic は追わなくていい。それはカーネルの仕事。
 
 主張は言い直せるようにする。それは人間の仕事。
 
-`ReversibleA` なら「全部捨てる関数も可逆になっちゃう」と言えれば十分で、量化子の講義ができる必要はありません。
+`WeakLossless` なら「全部捨てる関数も可逆になっちゃう」と言えれば十分で、量化子の講義ができる必要はありません。
 
 3 つを押さえておけば、何かあったときに原因の場所が分かります。
 
@@ -210,6 +214,8 @@ tactic は追わなくていい。それはカーネルの仕事。
 
 以前書いた [mise backends の記事](/blog/mise-backends/)の SLSA 検証も、[Renovate の記事](/blog/renovate-dependency-management/)の `minimumReleaseAge` も、発想は同じです。悪いパッケージを掴むリスクを、エージェントの判断ではなく、来歴の検証と更新までの待ち時間で減らす。
 
+この分担を、LLM Agent が動く最中に持ち込んだ例もあります。freee の kyasu 氏の「[Lean の定理証明ガードレールで AI エージェントに業務ルールを守らせる](https://developers.freee.co.jp/entry/lean-formal-verification-ai-agent-guardrails)」です。曖昧な客の言葉を解釈して、目的を書き起こすのは LLM。その書き込みが業務ルールから導けるかを検査するのは Lean。導けない書き込みは、実行しません。
+
 Lean は、この分担を証明の層まで押し広げた、いちばん極端な形です。
 
 ---
@@ -224,7 +230,7 @@ cannorin 氏の記事には、関数 `f` の定義を直すと、LLM が出し�
 
 証明はカーネルが見てくれる。でも、保守の判断は主張の数だけ積み上がる。コードの過度な抽象化と同じで、把握しきれない量の定理は、役に立っているのかも分からないまま、負担だけを増やしかねません。
 
-grandchildrice 氏の記事には、その答えもあります。変わる仕様ではなく、変わらない性質を定理にする。記事では、Ethereum の実装のバグを探すツール SPECA を作る中で、「送金の方法が 1 つ増えたからといって、ETH の総量が勝手に増えては困る」という大原則を Lean で定理にしています。台帳のモデルとこの大原則が変わらない限り、実装が変わっても証明は使い回せます。ただし、新しい処理がその前提を満たすかは、追加のたびに確かめる必要があります。
+grandchildrice 氏の記事には、その答えもあります。変わる仕様ではなく、変わらない性質を定理にする。記事では、Ethereum の実装のバグを探すツール SPECA を作る中で、送金の方法が 1 つ増えただけで ETH の総量が勝手に増えては困る、という大原則を Lean で定理にしています。台帳のモデルとこの大原則が変わらない限り、実装が変わっても証明は使い回せます。ただし、新しい処理がその前提を満たすかは、追加のたびに確かめる必要があります。
 
 Lean が見合いやすいのは、**間違えたときの損失が大きく、性質が長く変わらない場所**です。認可なら Cedar、コンパイラなら CompCert、レガシー移植なら等価性、お金なら総量の不変条件。多くのアプリケーションコードは、型とテストで十分なことが多いと思います。
 

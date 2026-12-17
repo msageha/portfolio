@@ -4,3 +4,7 @@ extend-exclude = ["*.lock", "package-lock.json"]
 
 [default]
 locale = "en-us"
+
+# 会社名 (freee 株式会社) で、free の誤記ではない
+[default.extend-words]
+freee = "freee"
