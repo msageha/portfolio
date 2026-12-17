@@ -38,6 +38,9 @@ export async function ogImageResponse(title: string, subtitle: string): Promise<
   const svg = await satori(
     <div
       style={{
+        // satori も CSS と同じく content-box が既定で、そのままでは padding が 100% の外側に足され、
+        // 画像 (1200x630) より大きな枠になる。題が本文幅で折り返されず、下端の行が画像の外に出る。
+        boxSizing: "border-box",
         width: "100%",
         height: "100%",
         display: "flex",
