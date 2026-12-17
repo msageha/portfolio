@@ -59,6 +59,8 @@ export async function ogImageResponse(title: string, subtitle: string): Promise<
           fontWeight: 700,
           lineHeight: 1.45,
           letterSpacing: "-0.02em",
+          // 空白の無い長い英数字の列 (識別子・パッケージ名) も本文幅で折り返す。既定では幅で切れて後ろが消える
+          wordBreak: "break-word",
           ...gradientText,
         }}
       >
