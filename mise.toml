@@ -16,7 +16,7 @@ shellcheck = "0.12.0"
 # claude-sweep の reusable workflow が使う
 gh = "2.106.1"
 # Node.js の公開日は日付だけ (UTC の 0 時) で、手元で版を選ぶときの 7 日の判定が最大 1 日短くなるので、1 日長くする
-node = { version = "26.14.0", minimum_release_age = "8d" }
+node = { version = "26.15.0", minimum_release_age = "8d" }
 # npm の tool は依存の lock を .mise/locks/<tool>/<版>~<hash>/ に置き、mise.lock がその path と digest を持つ。
 # 版を変えると mise lock がディレクトリを作り直して古いものを消すので、版を上げる PR (Renovate のものを含む) はその追加と削除も含む。
 wrangler = "4.171.0"
