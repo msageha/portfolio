@@ -4,22 +4,22 @@ min_version = "2026.11.15"
 # exact version で pin し、latest にしない (Renovate が mise.lock と合わせて更新する)。
 # node は Cloudflare のビルドが読む .node-version にも同じ版を書く (Renovate が同じ PR で両方を更新する)。
 [tools]
-prek = "0.6.0"
-jactionlint = "v2.7.1"
-dprint = "0.66.1"
-fnox = "v1.51.0"
+prek = "0.6.1"
+jactionlint = "v2.7.2"
+dprint = "0.67.1"
+fnox = "v1.53.0"
 gitleaks = "8.30.1"
 typos = "1.53.0"
 zizmor = "1.33.1"
 # jactionlint は PATH の shellcheck で run: を検査するため、ローカルと CI で揃えて pin する
 shellcheck = "0.12.0"
 # claude-sweep の reusable workflow が使う
-gh = "2.106.1"
+gh = "2.107.0"
 # Node.js の公開日は日付だけ (UTC の 0 時) で、手元で版を選ぶときの 7 日の判定が最大 1 日短くなるので、1 日長くする
 node = { version = "26.15.0", minimum_release_age = "8d" }
 # npm の tool は依存の lock を .mise/locks/<tool>/<版>~<hash>/ に置き、mise.lock がその path と digest を持つ。
 # 版を変えると mise lock がディレクトリを作り直して古いものを消すので、版を上げる PR (Renovate のものを含む) はその追加と削除も含む。
-wrangler = "4.171.0"
+wrangler = "4.173.1"
 
 [env]
 # ローカルだけの値は mise.local.toml で上書きする (.gitignore により追跡されない)。
