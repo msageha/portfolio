@@ -22,6 +22,7 @@
 !/.node-version
 !/.npmrc
 !/README.md
+!/LICENSE
 !/typos.toml
 !/astro.config.mjs
 !/biome.jsonc
