@@ -5,13 +5,13 @@ min_version = "2026.11.15"
 # node は Cloudflare のビルドが読む .node-version にも同じ版を書く (Renovate が同じ PR で両方を更新する)。
 [tools]
 prek = "0.6.1"
-jactionlint = "v2.7.2"
+arbitre = "v3.1.0"
 dprint = "0.67.1"
 fnox = "v1.53.0"
 gitleaks = "8.30.1"
 typos = "1.53.0"
 zizmor = "1.33.1"
-# jactionlint は PATH の shellcheck で run: を検査するため、ローカルと CI で揃えて pin する
+# arbitre は PATH の shellcheck で run: を検査するため、ローカルと CI で揃えて pin する
 shellcheck = "0.12.0"
 # claude-sweep の reusable workflow が使う
 gh = "2.107.0"

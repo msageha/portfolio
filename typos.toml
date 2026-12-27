@@ -7,4 +7,6 @@ locale = "en-us"
 
 # 会社名 (freee 株式会社) で、free の誤記ではない
 [default.extend-words]
+# GitHub Actions の lint の名前。typos は arbiter の誤りと判定する
+arbitre = "arbitre"
 freee = "freee"

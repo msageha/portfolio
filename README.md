@@ -20,7 +20,7 @@
 
 このリポジトリは [mise](https://mise.jdx.dev/) の利用を前提としている。
 Node.js の版は `mise.toml` に exact version で書き、Cloudflare のビルドが読む `.node-version` にも同じ版を書く (CI の verify job が一致を確かめ、Renovate が両方を同じ PR で更新する)。
-`prek` (pre-commit hook 管理)・`jactionlint`・`shellcheck` (jactionlint が workflow の `run:` 検査に使う)・`dprint` (md/json/yaml/toml フォーマッタ)・`typos`・`zizmor`・`gitleaks`・`fnox`・`gh`・`wrangler` (Cloudflare CLI) は mise 管理のツールとしてインストールされる。
+`prek` (pre-commit hook 管理)・`arbitre`・`shellcheck` (arbitre が workflow の `run:` 検査に使う)・`dprint` (md/json/yaml/toml フォーマッタ)・`typos`・`zizmor`・`gitleaks`・`fnox`・`gh`・`wrangler` (Cloudflare CLI) は mise 管理のツールとしてインストールされる。
 共通の構成は [dope-corp/template](https://github.com/dope-corp/template) に揃えている。
 
 ```shell
@@ -49,7 +49,7 @@ TypeScript・JavaScript・Astro・CSS は [Biome](https://biomejs.dev/) が lint
 Git hook は [prek](https://github.com/j178/prek) (`.pre-commit-config.yaml`) で一元管理する。
 `mise install` 実行時に自動で `prek install` が走り、`pre-commit` / `commit-msg` / `pre-push` の hook が有効になる。
 
-- pre-commit: 汎用チェック (trailing-whitespace 等・`main` への直接の commit の拒否)、typos (つづり)、jactionlint と zizmor (GitHub Actions の workflow)、[dprint](https://dprint.dev/) (`.md` / `.json` / `.yaml` / `.toml`)、`mise run format` と `mise run check`、gitleaks (シークレット)、`mise.toml` 変更時の README タスク一覧の同期
+- pre-commit: 汎用チェック (trailing-whitespace 等・`main` への直接の commit の拒否)、typos (つづり)、arbitre と zizmor (GitHub Actions の workflow)、[dprint](https://dprint.dev/) (`.md` / `.json` / `.yaml` / `.toml`)、`mise run format` と `mise run check`、gitleaks (シークレット)、`mise.toml` 変更時の README タスク一覧の同期
 - pre-push: `npm run build` を実行し、Markdown 変換・OG 画像・Pagefind を含むビルドが通ることを確かめる
 - commit-msg: [commitlint](https://commitlint.js.org/) ([Conventional Commits](https://www.conventionalcommits.org/) 準拠チェック。規則は `.config/commitlint.config.mjs`)
 
@@ -138,7 +138,7 @@ description: "記事の説明"
 
 `.github/workflows/ci.yaml` と `pr-title.yaml` は pull request 時に次の job を並列に実行する。`gitleaks / gitleaks` と `pr-title / pr-title` は [msageha/.github](https://github.com/msageha/.github) の reusable workflow を呼ぶ。
 
-- `prek`: `mise run pre-commit` で `.pre-commit-config.yaml` の hook を全ファイルに実行し、zizmor と jactionlint を online の検査込みで実行する。
+- `prek`: `mise run pre-commit` で `.pre-commit-config.yaml` の hook を全ファイルに実行し、zizmor と arbitre を online の検査込みで実行する。
 - `verify`: `.node-version` と `mise.toml` の Node.js の一致を確かめ、`npm ci` → `npm audit --audit-level=high` → `npm run build` を実行する。
 - `gitleaks / gitleaks`: コミット履歴全体を対象に [gitleaks](https://github.com/gitleaks/gitleaks) でシークレットスキャンを行う。
 - `pr-title / pr-title`: PR の題を commitlint で検査する (squash merge の commit の件名になるため)。
