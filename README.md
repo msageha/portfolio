@@ -155,3 +155,11 @@ Cloudflare 側のビルド設定:
 - Build command: `npm run build`
 - Build output directory: `dist`
 - Node バージョン: `.node-version` (`mise.toml` と同じ exact version) を自動検出
+
+## ライセンス
+
+Copyright (C) 2023-2026 Mizuki Sango (msageha)
+
+サイトのコードは [AGPL-3.0-only](LICENSE) で公開する。配布するときや、改変版をネットワーク越しに使わせるときは、著作権表示を残し、その相手にソースコードを同じライセンスで提供する必要がある。
+
+ブログの記事 (`content/blog/`) とプロフィール写真 (`src/images/profile.jpg`) は対象外で、転載と改変を許諾しない。
