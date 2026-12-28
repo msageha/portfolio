@@ -113,7 +113,7 @@ Install npm dependencies
 
 - **Usage:** `pre-commit`
 
-全ファイルに pre-commit の hook を実行する (CI の prek job のうち online の検査を除く部分)
+全ファイルに pre-commit の hook を実行する (CI の prek job と同じ検査)
 <!-- /mise-tasks -->
 <!-- dprint-ignore-end -->
 
@@ -136,9 +136,10 @@ description: "記事の説明"
 
 ## CI
 
-`.github/workflows/ci.yaml` と `pr-title.yaml` は pull request 時に次の job を並列に実行する。`gitleaks / gitleaks` と `pr-title / pr-title` は [msageha/.github](https://github.com/msageha/.github) の reusable workflow を呼ぶ。
+`.github/workflows/ci.yaml` と `pr-title.yaml` は pull request 時に次の job を並列に実行する。`actions-lint / zizmor`・`actions-lint / arbitre`・`gitleaks / gitleaks`・`pr-title / pr-title` は [msageha/.github](https://github.com/msageha/.github) の reusable workflow を呼ぶ。
 
-- `prek`: `mise run pre-commit` で `.pre-commit-config.yaml` の hook を全ファイルに実行し、zizmor と arbitre を online の検査込みで実行する。
+- `prek`: `mise run pre-commit` で `.pre-commit-config.yaml` の hook を全ファイルに実行する。
+- `actions-lint / zizmor`・`actions-lint / arbitre`: zizmor と arbitre を online の検査込みで実行する。
 - `verify`: `.node-version` と `mise.toml` の Node.js の一致を確かめ、`npm ci` → `npm audit --audit-level=high` → `npm run build` を実行する。
 - `gitleaks / gitleaks`: コミット履歴全体を対象に [gitleaks](https://github.com/gitleaks/gitleaks) でシークレットスキャンを行う。
 - `pr-title / pr-title`: PR の題を commitlint で検査する (squash merge の commit の件名になるため)。
